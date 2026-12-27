@@ -1,0 +1,6 @@
+# install with the matching constraints file:
+# pip install -r requirements-airflow.txt -c https://raw.githubusercontent.com/apache/airflow/constraints-3.4.1/constraints-3.12.txt
+apache-airflow==3.4.1
+apache-airflow-providers-standard
+boto3
+snowflake-connector-python

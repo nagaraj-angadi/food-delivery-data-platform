@@ -1,0 +1,15 @@
+# Copy to ~/.dbt/profiles.yml. Values come from environment variables,
+# so no account name, user or key is stored in Git.
+food_delivery:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      private_key_path: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PATH') }}"
+      role: FOOD_DELIVERY_ROLE
+      warehouse: FOOD_DELIVERY_WH
+      database: FOOD_DELIVERY
+      schema: STAGING
+      threads: 4

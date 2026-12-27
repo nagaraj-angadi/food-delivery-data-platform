@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: dim_customer
+    data_tests:
+      - one_current_row:
+          arguments:
+            key: customer_id
+    columns:
+      - name: customer_sk
+        data_tests: [not_null, unique]
+  - name: dim_restaurant
+    data_tests:
+      - one_current_row:
+          arguments:
+            key: restaurant_id
+    columns:
+      - name: restaurant_sk
+        data_tests: [not_null, unique]
+  - name: dim_menu_item
+    data_tests:
+      - one_current_row:
+          arguments:
+            key: menu_item_id
+    columns:
+      - name: menu_item_sk
+        data_tests: [not_null, unique]
+  - name: dim_rider
+    data_tests:
+      - one_current_row:
+          arguments:
+            key: rider_id
+    columns:
+      - name: rider_sk
+        data_tests: [not_null, unique]
+  - name: dim_date
+    columns:
+      - name: date_key
+        data_tests: [not_null, unique]

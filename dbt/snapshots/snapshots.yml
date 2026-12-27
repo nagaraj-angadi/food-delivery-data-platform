@@ -1,0 +1,39 @@
+# Type 2 history. A new version is made only when a column in check_cols changes.
+# Run after every daily load, one day at a time.
+snapshots:
+  - name: snp_customers
+    relation: ref('stg_customers')
+    config:
+      schema: SNAPSHOTS
+      unique_key: customer_id
+      strategy: check
+      check_cols: [address]
+      updated_at: updated_at
+      dbt_valid_to_current: "to_timestamp_ntz('9999-12-31')"
+  - name: snp_restaurants
+    relation: ref('stg_restaurants')
+    config:
+      schema: SNAPSHOTS
+      unique_key: restaurant_id
+      strategy: check
+      check_cols: [rating, commission_pct]
+      updated_at: updated_at
+      dbt_valid_to_current: "to_timestamp_ntz('9999-12-31')"
+  - name: snp_menu_items
+    relation: ref('stg_menu_items')
+    config:
+      schema: SNAPSHOTS
+      unique_key: menu_item_id
+      strategy: check
+      check_cols: [price]
+      updated_at: updated_at
+      dbt_valid_to_current: "to_timestamp_ntz('9999-12-31')"
+  - name: snp_riders
+    relation: ref('stg_riders')
+    config:
+      schema: SNAPSHOTS
+      unique_key: rider_id
+      strategy: check
+      check_cols: [zone]
+      updated_at: updated_at
+      dbt_valid_to_current: "to_timestamp_ntz('9999-12-31')"

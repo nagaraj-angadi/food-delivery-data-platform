@@ -1,0 +1,24 @@
+name: food_delivery
+version: "1.0.0"
+config-version: 2
+profile: food_delivery
+
+model-paths: ["models"]
+snapshot-paths: ["snapshots"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+
+models:
+  food_delivery:
+    staging:
+      +schema: STAGING
+      +materialized: view
+    audit:
+      +schema: AUDIT
+      +materialized: table
+    marts:
+      +schema: MARTS
+      dimensions:
+        +materialized: table
+      facts:
+        +materialized: incremental

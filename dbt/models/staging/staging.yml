@@ -1,0 +1,36 @@
+version: 2
+
+models:
+  - name: stg_customers
+    columns:
+      - name: customer_id
+        data_tests: [not_null, unique]
+  - name: stg_restaurants
+    columns:
+      - name: restaurant_id
+        data_tests: [not_null, unique]
+  - name: stg_menu_items
+    columns:
+      - name: menu_item_id
+        data_tests: [not_null, unique]
+  - name: stg_riders
+    columns:
+      - name: rider_id
+        data_tests: [not_null, unique]
+  - name: stg_order_events
+    columns:
+      - name: order_id
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [placed, accepted, picked_up, delivered, cancelled]
+      - name: event_ts
+        data_tests: [not_null]
+  - name: stg_order_items
+    columns:
+      - name: order_id
+        data_tests: [not_null]
+      - name: quantity
+        data_tests: [not_null]

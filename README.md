@@ -2,7 +2,31 @@
 
 End-to-end batch pipeline on **AWS S3, Snowflake, dbt and Airflow**, using synthetic data.
 
-Status: in progress. Done so far: data generator, S3 to Snowflake access, raw tables.
+Status: in progress. S3, Snowflake raw layer and Snowpipe are set up. The dbt
+project and Airflow DAGs are written and parse, but have not yet run against
+Snowflake.
+
+## Flow
+
+```
+generator -> S3 incoming/ -> RAW (Snowpipe: orders, order_items; COPY: masters)
+          -> STAGING (typed, de-duplicated) -> SNAPSHOTS (SCD2)
+          -> MARTS (star schema) + AUDIT
+after a verified load: incoming/ -> archive/ (deleted after 30 days)
+file that does not load completely: incoming/ -> error/
+```
+
+## History (SCD)
+
+| Dimension | Type 2 (new version) | Type 1 (overwritten) |
+|---|---|---|
+| dim_customer | address | name, city |
+| dim_restaurant | rating, commission | name, city, cuisine |
+| dim_menu_item | price | item name |
+| dim_rider | zone | name |
+
+Each has a surrogate key, `valid_from`, `valid_to` (9999-12-31 while current),
+`curr_ind` and `scd_version`. Facts join to the version valid at order time.
 
 ## Generate data
 
@@ -22,12 +46,24 @@ unknown restaurant) and lists them in `data/_manifest/`.
 ## Folder structure
 
 ```
+.github/        unit tests and dbt parse on every push (GitHub Actions)
+airflow/        DAGs: orders every 2 hours, masters daily
 aws/            IAM and trust policies (placeholders only)
+dbt/            staging, snapshots, dimensions, facts, tests
 generator/      synthetic data generator
-sql/01_setup/   storage integration and stage
-sql/02_raw/     raw tables and loading
+sql/01_setup/   stage, warehouse, role, service user
+sql/02_raw/     raw tables, COPY, Snowpipe
+sql/03_audit/   pipeline run log
 tests/          unit tests
 data/           generated files (not in Git)
 ```
 
 Files in each `sql/` folder run in number order.
+
+## Setup order
+
+1. `sql/01_setup/01_s3_stage.sql`, then `sql/02_raw/01_tables.sql` and `03_snowpipe.sql`.
+2. S3: event notification on `incoming/` to the pipe queue, and a 30 day expiry on `archive/`.
+3. `sql/01_setup/02_access.sql` with your public key, then `sql/03_audit/01_pipeline_runs.sql`.
+4. dbt: `pip install -r requirements-dbt.txt`, copy `dbt/profiles.yml.example` to `~/.dbt/profiles.yml`.
+5. Airflow: `requirements-airflow.txt`, then copy `airflow/env.example` to `airflow/.env`.
