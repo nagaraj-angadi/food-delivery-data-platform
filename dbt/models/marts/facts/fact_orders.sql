@@ -37,6 +37,8 @@ orders as (
     where order_id in (select order_id from changed)
       and order_id not in (select order_id from {{ ref('rej_orders') }})
     group by order_id
+    -- wait for the "placed" event before the order appears
+    having min(iff(status = 'placed', event_ts, null)) is not null
 ),
 
 keyed as (

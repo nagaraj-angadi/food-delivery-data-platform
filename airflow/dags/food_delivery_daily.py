@@ -6,7 +6,6 @@ Run past days in order, one at a time, so the history is correct.
 from datetime import datetime, timedelta, timezone
 
 from airflow.sdk import Param, dag, get_current_context, task
-from airflow.timetables.trigger import CronTriggerTimetable
 
 from fd_common import pipeline
 
@@ -18,7 +17,7 @@ def run_time(context):
 
 
 @dag(
-    schedule=CronTriggerTimetable("0 1 * * *", timezone="UTC"),
+    schedule=pipeline.schedule("0 1 * * *"),
     start_date=datetime(2026, 12, 1, tzinfo=timezone.utc),
     catchup=False,
     max_active_runs=1,

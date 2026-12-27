@@ -17,6 +17,14 @@ ORDER_FEEDS = ["orders", "order_items"]
 log = logging.getLogger(__name__)
 
 
+def schedule(cron):
+    """FD_SCHEDULE=off means manual runs only, for loading past days."""
+    if os.environ.get("FD_SCHEDULE") == "off":
+        return None
+    from airflow.timetables.trigger import CronTriggerTimetable
+    return CronTriggerTimetable(cron, timezone="UTC")
+
+
 def utc_now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 

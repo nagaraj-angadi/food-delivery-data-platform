@@ -2,9 +2,9 @@
 
 End-to-end batch pipeline on **AWS S3, Snowflake, dbt and Airflow**, using synthetic data.
 
-Status: in progress. S3, Snowpipe, the Snowflake raw layer and the dbt models
-run end to end for two days of data (58 of 58 dbt steps passed). The Airflow DAGs are written but
-have not run yet.
+Status: in progress. Three days of data have run end to end (S3, Snowpipe,
+raw, dbt), the third one through the Airflow DAGs. Still to test: a bad file
+going to `error/`.
 
 ## Flow
 
@@ -34,6 +34,9 @@ Each has a surrogate key, `valid_from`, `valid_to` (9999-12-31 while current),
 python3 generator/generate.py --date 2026-12-01
 python3 -m unittest discover -s tests -v
 ```
+
+From 3 Dec the number of orders changes every day and is higher on weekends
+(`--orders` fixes it).
 
 Files are named `<entity>_<YYYYMMDD>_<HHMMSS>.csv`. The time is when the file's
 window starts (2 hours for orders, the whole day for master files), so

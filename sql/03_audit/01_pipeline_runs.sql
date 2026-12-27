@@ -21,3 +21,33 @@ CREATE TABLE IF NOT EXISTS food_delivery.audit.pipeline_runs (
 GRANT SELECT, INSERT ON TABLE food_delivery.audit.pipeline_runs TO ROLE food_delivery_role;
 
 SHOW GRANTS TO ROLE food_delivery_role;
+
+
+-- ------------------------------------------------------------
+-- Latest runs
+-- ------------------------------------------------------------
+SELECT
+    dag_id,
+    entity,
+    batch_id,
+    rows_in_file,
+    rows_loaded,
+    status
+FROM food_delivery.audit.pipeline_runs
+ORDER BY _insert_ts DESC, entity
+LIMIT 20;
+
+
+-- ------------------------------------------------------------
+-- Runs for one day: how many files loaded or failed
+-- ------------------------------------------------------------
+SELECT
+    dag_id,
+    status,
+    COUNT(*)                   AS checks,
+    COUNT(DISTINCT run_id)     AS runs,
+    MAX(ended_at)              AS last_ended_utc
+FROM food_delivery.audit.pipeline_runs
+WHERE batch_id LIKE '20261203%'
+GROUP BY dag_id, status
+ORDER BY dag_id, status;

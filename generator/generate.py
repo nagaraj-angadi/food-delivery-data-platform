@@ -14,6 +14,8 @@ from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
 START_DATE = date(2026, 12, 1)
+# Days before this were already loaded with a fixed count, so they keep it.
+VARIABLE_FROM = date(2026, 12, 3)
 CITIES = ["Bengaluru", "Hyderabad", "Pune", "Chennai", "Mumbai"]
 ZONES = ["North", "South", "East", "West", "Central"]
 CUISINES = ["South Indian", "North Indian", "Chinese", "Biryani", "Pizza", "Desserts"]
@@ -39,6 +41,14 @@ def money(value):
 
 def stamp(day, clock=time(0, 0)):
     return datetime.combine(day, clock).strftime("%Y-%m-%d %H:%M:%S")
+
+
+def orders_on(seed, day):
+    """Order volume for a date: different every day, higher on weekends, repeatable."""
+    if day < VARIABLE_FROM:
+        return 500
+    low, high = (560, 720) if day.weekday() >= 5 else (420, 560)
+    return rng(seed, "volume", day).randint(low, high)
 
 
 def base_masters(seed):
@@ -171,7 +181,7 @@ def window_start(day, index, batches):
     return datetime.combine(day, time(8, 0)) + timedelta(seconds=index * (16 * 3600 // batches))
 
 
-def generate(day, seed=42, out="data", orders_per_day=500, batches=8):
+def generate(day, seed=42, out="data", orders_per_day=None, batches=8):
     if day < START_DATE:
         raise ValueError(f"date must be {START_DATE} or later")
     out = Path(out)
@@ -183,7 +193,8 @@ def generate(day, seed=42, out="data", orders_per_day=500, batches=8):
         # A daily file covers the whole day, so its window starts at midnight.
         write_csv(folder / file_name(name, day, datetime.combine(day, time(0, 0))), list(rows[0]), rows)
 
-    events, lines, late_ids = orders_for(seed, day, orders_per_day)
+    count = orders_per_day or orders_on(seed, day)
+    events, lines, late_ids = orders_for(seed, day, count)
     bad = bad_orders(seed, day, events)
 
     on_time = [e for e in events if not (e["order_id"] in late_ids and e["status"] == "delivered")]
@@ -197,7 +208,8 @@ def generate(day, seed=42, out="data", orders_per_day=500, batches=8):
     # Late events: yesterday's held "delivered" rows arrive in today's first file.
     late_arrivals = []
     if day > START_DATE:
-        old_events, _, old_late_ids = orders_for(seed, day - timedelta(days=1), orders_per_day)
+        old_events, _, old_late_ids = orders_for(
+            seed, day - timedelta(days=1), orders_per_day or orders_on(seed, day - timedelta(days=1)))
         late_arrivals = [e for e in old_events
                          if e["order_id"] in old_late_ids and e["status"] == "delivered"]
         buckets[0].extend(late_arrivals)
@@ -221,7 +233,7 @@ def generate(day, seed=42, out="data", orders_per_day=500, batches=8):
             write_csv(folder / file_name(name, day, window_start(day, index, batches)), columns, rows)
 
     manifest = {
-        "date": str(day), "seed": seed, "orders": orders_per_day + len(bad),
+        "date": str(day), "seed": seed, "orders": count + len(bad),
         "cancelled": sum(1 for e in events if e["status"] == "cancelled"),
         "negative_amount_order": bad[0]["order_id"],
         "unknown_restaurant_order": bad[1]["order_id"],
@@ -240,7 +252,7 @@ def main():
     parser.add_argument("--date", required=True, type=date.fromisoformat, help="YYYY-MM-DD")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--out", default="data")
-    parser.add_argument("--orders", type=int, default=500)
+    parser.add_argument("--orders", type=int, help="fixed count; default varies by date")
     parser.add_argument("--batches", type=int, default=8)
     args = parser.parse_args()
     manifest = generate(args.date, args.seed, args.out, args.orders, args.batches)

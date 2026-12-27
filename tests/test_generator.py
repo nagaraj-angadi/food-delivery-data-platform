@@ -81,6 +81,12 @@ class GeneratorTest(unittest.TestCase):
                          [f"orders_20261201_{hour:02d}0000.csv" for hour in range(8, 24, 2)])
         self.assertEqual(names("customers"), ["customers_20261201_000000.csv"])
 
+    def test_order_volume_changes_every_day(self):
+        counts = [g.orders_on(42, date(2026, 12, d)) for d in range(3, 17)]
+        self.assertTrue(all(a != b for a, b in zip(counts, counts[1:])))
+        self.assertEqual(g.orders_on(42, DAY1), 500)
+        self.assertGreaterEqual(g.orders_on(42, date(2026, 12, 5)), 560)  # Saturday
+
     def test_order_amount_matches_lines(self):
         totals = {}
         for line in rows(self.out, "order_items", DAY1):

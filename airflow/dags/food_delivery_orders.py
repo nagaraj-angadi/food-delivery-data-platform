@@ -5,7 +5,6 @@ Trigger one window:  airflow dags trigger food_delivery_orders --conf '{"day": "
 from datetime import datetime, timedelta, timezone
 
 from airflow.sdk import Param, dag, get_current_context, task
-from airflow.timetables.trigger import CronTriggerTimetable
 
 from fd_common import pipeline
 
@@ -17,7 +16,7 @@ def run_time(context):
 
 
 @dag(
-    schedule=CronTriggerTimetable("5 0,10-22/2 * * *", timezone="UTC"),
+    schedule=pipeline.schedule("5 0,10-22/2 * * *"),
     start_date=datetime(2026, 12, 1, tzinfo=timezone.utc),
     catchup=False,
     max_active_runs=1,
