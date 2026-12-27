@@ -11,6 +11,10 @@ python3 generator/generate.py --date 2026-12-01
 python3 -m unittest discover -s tests -v
 ```
 
+Files are named `<entity>_<YYYYMMDD>_<HHMMSS>.csv`. The time is when the file's
+window starts (2 hours for orders, the whole day for master files), so
+regenerating a day gives the same names.
+
 The same seed and date always give the same files. Each day also plants known
 problems (duplicate rows, a late event, cancellations, a negative amount, an
 unknown restaurant) and lists them in `data/_manifest/`.

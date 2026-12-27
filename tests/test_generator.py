@@ -73,6 +73,14 @@ class GeneratorTest(unittest.TestCase):
         after = {r["menu_item_id"]: r["price"] for r in rows(self.out, "menu_items", DAY2)}
         self.assertEqual(sum(1 for k in before if before[k] != after[k]), 6)
 
+    def test_file_names_carry_the_window_start(self):
+        def names(entity):
+            return sorted(p.name for p in (Path(self.out) / entity / str(DAY1)).glob("*.csv"))
+
+        self.assertEqual(names("orders"),
+                         [f"orders_20261201_{hour:02d}0000.csv" for hour in range(8, 24, 2)])
+        self.assertEqual(names("customers"), ["customers_20261201_000000.csv"])
+
     def test_order_amount_matches_lines(self):
         totals = {}
         for line in rows(self.out, "order_items", DAY1):

@@ -162,13 +162,26 @@ def batch_of(timestamp, batches):
     return min(batches - 1, max(0, int(seconds // (16 * 3600 / batches))))
 
 
+def file_name(entity, day, start):
+    """<entity>_<YYYYMMDD>_<HHMMSS>.csv, where the time is when the file's window starts."""
+    return f"{entity}_{day:%Y%m%d}_{start:%H%M%S}.csv"
+
+
+def window_start(day, index, batches):
+    return datetime.combine(day, time(8, 0)) + timedelta(seconds=index * (16 * 3600 // batches))
+
+
 def generate(day, seed=42, out="data", orders_per_day=500, batches=8):
     if day < START_DATE:
         raise ValueError(f"date must be {START_DATE} or later")
     out = Path(out)
     masters = masters_for(seed, day)
     for name, rows in masters.items():
-        write_csv(out / name / f"{day}" / f"{name}_{day}.csv", list(rows[0]), rows)
+        folder = out / name / f"{day}"
+        for old in folder.glob(f"{name}_*.csv"):
+            old.unlink()
+        # A daily file covers the whole day, so its window starts at midnight.
+        write_csv(folder / file_name(name, day, datetime.combine(day, time(0, 0))), list(rows[0]), rows)
 
     events, lines, late_ids = orders_for(seed, day, orders_per_day)
     bad = bad_orders(seed, day, events)
@@ -205,7 +218,7 @@ def generate(day, seed=42, out="data", orders_per_day=500, batches=8):
             old.unlink()
         for index, rows in enumerate(data):
             rows.sort(key=lambda row: tuple(row[k] for k in sort_keys))
-            write_csv(folder / f"{name}_{day}_{index + 1:02d}.csv", columns, rows)
+            write_csv(folder / file_name(name, day, window_start(day, index, batches)), columns, rows)
 
     manifest = {
         "date": str(day), "seed": seed, "orders": orders_per_day + len(bad),
