@@ -2,9 +2,9 @@
 
 End-to-end batch pipeline on **AWS S3, Snowflake, dbt and Airflow**, using synthetic data.
 
-Status: in progress. S3, Snowflake raw layer and Snowpipe are set up. The dbt
-project and Airflow DAGs are written and parse, but have not yet run against
-Snowflake.
+Status: in progress. S3, Snowpipe, the Snowflake raw layer and the dbt models
+run end to end for two days of data (58 of 58 dbt steps passed). The Airflow DAGs are written but
+have not run yet.
 
 ## Flow
 
@@ -54,6 +54,7 @@ generator/      synthetic data generator
 sql/01_setup/   stage, warehouse, role, service user
 sql/02_raw/     raw tables, COPY, Snowpipe
 sql/03_audit/   pipeline run log
+sql/04_marts/   late order and SCD2 checks
 tests/          unit tests
 data/           generated files (not in Git)
 ```
