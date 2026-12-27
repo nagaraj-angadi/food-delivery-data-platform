@@ -1,6 +1,8 @@
 -- ------------------------------------------------------------
 -- One row per file per pipeline run
 -- ------------------------------------------------------------
+USE ROLE ACCOUNTADMIN;
+
 CREATE TABLE IF NOT EXISTS food_delivery.audit.pipeline_runs (
     run_id         STRING,
     dag_id         STRING,
@@ -17,3 +19,5 @@ CREATE TABLE IF NOT EXISTS food_delivery.audit.pipeline_runs (
 );
 
 GRANT SELECT, INSERT ON TABLE food_delivery.audit.pipeline_runs TO ROLE food_delivery_role;
+
+SHOW GRANTS TO ROLE food_delivery_role;

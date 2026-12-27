@@ -65,3 +65,5 @@ CREATE USER IF NOT EXISTS food_delivery_svc
     RSA_PUBLIC_KEY    = '<RSA_PUBLIC_KEY>';
 
 GRANT ROLE food_delivery_role TO USER food_delivery_svc;
+
+DESC USER food_delivery_svc;
