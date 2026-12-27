@@ -2,9 +2,9 @@
 
 End-to-end batch pipeline on **AWS S3, Snowflake, dbt and Airflow**, using synthetic data.
 
-Status: in progress. Three days of data have run end to end (S3, Snowpipe,
-raw, dbt), the third one through the Airflow DAGs. Still to test: a bad file
-going to `error/`.
+Three days of data have run end to end (S3, Snowpipe, raw, dbt), the third
+through the Airflow DAGs. A bad file test (`scripts/bad_file_test.py`) confirms
+that a file Snowflake cannot read goes to `error/` and is logged as `FAILED`.
 
 ## Flow
 
