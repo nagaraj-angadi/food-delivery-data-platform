@@ -1,0 +1,24 @@
+# generated data
+data/
+
+# secrets: never commit
+.env
+*.env
+*.pem
+*.p8
+*.key
+.aws/
+.snowflake/
+profiles.yml
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# dbt and airflow
+target/
+dbt_packages/
+logs/
+airflow_home/
