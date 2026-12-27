@@ -8,13 +8,22 @@ going to `error/`.
 
 ## Flow
 
+```mermaid
+flowchart LR
+    G[Python generator] --> I[S3 incoming/]
+    I -->|Snowpipe: orders, items<br>COPY: masters| R[(RAW)]
+    R --> S[(STAGING<br>typed, de-duplicated)]
+    S --> H[(SNAPSHOTS<br>SCD2)]
+    S --> M[(MARTS<br>star schema)]
+    H --> M
+    I -->|loaded and verified| A[S3 archive/<br>30 days]
+    I -->|did not load| E[S3 error/]
+    R --> L[(AUDIT<br>run log)]
 ```
-generator -> S3 incoming/ -> RAW (Snowpipe: orders, order_items; COPY: masters)
-          -> STAGING (typed, de-duplicated) -> SNAPSHOTS (SCD2)
-          -> MARTS (star schema) + AUDIT
-after a verified load: incoming/ -> archive/ (deleted after 30 days)
-file that does not load completely: incoming/ -> error/
-```
+
+Airflow runs each step: order files every 2 hours, master files daily.
+
+![Airflow orders DAG with all runs green](docs/images/airflow_orders_dag.png)
 
 ## History (SCD)
 
@@ -54,6 +63,8 @@ airflow/        DAGs: orders every 2 hours, masters daily
 aws/            IAM and trust policies (placeholders only)
 dbt/            staging, snapshots, dimensions, facts, tests
 generator/      synthetic data generator
+scripts/        bad file test
+docs/           screenshots
 sql/01_setup/   stage, warehouse, role, service user
 sql/02_raw/     raw tables, COPY, Snowpipe
 sql/03_audit/   pipeline run log

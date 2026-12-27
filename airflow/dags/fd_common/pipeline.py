@@ -78,7 +78,7 @@ def copy_masters():
 
 
 def rows_in_file(name):
-    with (DATA / name).open(newline="", encoding="utf-8") as handle:
+    with (DATA / name).open(newline="", encoding="utf-8", errors="replace") as handle:
         return sum(1 for _ in csv.DictReader(handle))
 
 
