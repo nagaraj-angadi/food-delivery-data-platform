@@ -10,7 +10,7 @@ with changed as (
     select distinct order_id
     from {{ ref('stg_order_events') }}
     {% if is_incremental() %}
-    -- look back 3 days so late files are never missed
+    -- re-read rows loaded in the last 3 days, as a safety margin for late files
     where _insert_ts >= (
         select dateadd(day, -3, coalesce(max(_src_insert_ts), '1900-01-01'::timestamp_ntz))
         from {{ this }}

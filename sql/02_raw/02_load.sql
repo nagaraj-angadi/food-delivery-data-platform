@@ -1,5 +1,5 @@
 -- ------------------------------------------------------------
--- Step 4b: load the daily master files (COPY INTO)
+-- Load the daily master files (COPY INTO)
 -- ------------------------------------------------------------
 -- COPY remembers which files it loaded (64 days), so running it again
 -- does not load the same file twice.

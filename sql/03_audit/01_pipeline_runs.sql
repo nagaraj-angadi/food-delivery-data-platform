@@ -39,7 +39,7 @@ LIMIT 20;
 
 
 -- ------------------------------------------------------------
--- Runs for one day: how many files loaded or failed
+-- Runs for one day (example: 3 Dec): files loaded or failed
 -- ------------------------------------------------------------
 SELECT
     dag_id,

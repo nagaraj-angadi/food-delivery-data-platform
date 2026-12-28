@@ -1,8 +1,8 @@
 """Synthetic food delivery data generator (standard library only).
 
-The same --seed and --date always produce the same files, so a rerun is safe to
-test. Master data for a date is rebuilt from the start date by replaying each
-day's changes, so no state file is needed.
+The same --seed and --date always produce the same files, so a day can be safely
+regenerated. Master data for a date is rebuilt from the start date by replaying
+each day's changes, so no state file is needed.
 
     python3 generator/generate.py --date 2026-12-01
 """
@@ -14,7 +14,7 @@ from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
 START_DATE = date(2026, 12, 1)
-# Days before this were already loaded with a fixed count, so they keep it.
+# From this date the order count varies by day; earlier days have 500 orders.
 VARIABLE_FROM = date(2026, 12, 3)
 CITIES = ["Bengaluru", "Hyderabad", "Pune", "Chennai", "Mumbai"]
 ZONES = ["North", "South", "East", "West", "Central"]

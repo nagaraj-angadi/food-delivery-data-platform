@@ -1,5 +1,5 @@
 -- ------------------------------------------------------------
--- Check: did every file load?
+-- Check: files and rows loaded per table
 -- ------------------------------------------------------------
 SELECT
     table_name,

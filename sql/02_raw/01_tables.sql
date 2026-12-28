@@ -1,5 +1,5 @@
 -- ------------------------------------------------------------
--- Step 4a: raw tables
+-- Raw tables
 -- ------------------------------------------------------------
 -- Every source column is text, so a bad value never stops a load.
 -- Types and checks come later in dbt staging. Rows are only ever added.

@@ -1,5 +1,5 @@
 -- ------------------------------------------------------------
--- Step 5: warehouse, credit limit, role and service user
+-- Warehouse, credit limit, role and service user
 -- ------------------------------------------------------------
 -- dbt and Airflow use this user with a key pair, never a password and never
 -- ACCOUNTADMIN. Replace <RSA_PUBLIC_KEY> before running.
@@ -8,7 +8,7 @@ USE ROLE ACCOUNTADMIN;
 
 
 -- ------------------------------------------------------------
--- 1. Small warehouse that stops after 60 seconds, with a monthly limit
+-- 1. Small warehouse, suspended after 60 idle seconds, with a monthly limit
 -- ------------------------------------------------------------
 CREATE RESOURCE MONITOR IF NOT EXISTS food_delivery_monitor
     WITH CREDIT_QUOTA    = 10

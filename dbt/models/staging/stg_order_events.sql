@@ -1,4 +1,4 @@
--- One row per order and status. Text is typed here and duplicates are removed.
+-- One row per order and status. Converts text to proper types and removes duplicates.
 select
     order_id,
     customer_id,

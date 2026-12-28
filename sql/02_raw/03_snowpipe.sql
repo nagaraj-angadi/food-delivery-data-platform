@@ -1,5 +1,5 @@
 -- ------------------------------------------------------------
--- Step 4c: Snowpipe loads order files as soon as they land
+-- Snowpipe loads order files as soon as they land
 -- ------------------------------------------------------------
 -- S3 sends a message for each new file under incoming/ to the queue
 -- shown in notification_channel, and the pipe loads that file.

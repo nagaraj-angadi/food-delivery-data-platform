@@ -25,6 +25,12 @@ Airflow runs each step: order files every 2 hours, master files daily.
 
 ![Airflow orders DAG with all runs green](docs/images/airflow_orders_dag.png)
 
+## Documentation
+
+1. [Requirements](docs/01_requirements.md)
+2. [Architecture and design decisions](docs/02_architecture.md)
+3. [Data model](docs/03_data_model.md)
+
 ## History (SCD)
 
 | Dimension | Type 2 (new version) | Type 1 (overwritten) |
@@ -64,7 +70,7 @@ aws/            IAM and trust policies (placeholders only)
 dbt/            staging, snapshots, dimensions, facts, tests
 generator/      synthetic data generator
 scripts/        bad file test
-docs/           screenshots
+docs/           requirements, architecture, data model, screenshots
 sql/01_setup/   stage, warehouse, role, service user
 sql/02_raw/     raw tables, COPY, Snowpipe
 sql/03_audit/   pipeline run log
@@ -81,4 +87,4 @@ Files in each `sql/` folder run in number order.
 2. S3: event notification on `incoming/` to the pipe queue, and a 30 day expiry on `archive/`.
 3. `sql/01_setup/02_access.sql` with your public key, then `sql/03_audit/01_pipeline_runs.sql`.
 4. dbt: `pip install -r requirements-dbt.txt`, copy `dbt/profiles.yml.example` to `~/.dbt/profiles.yml`.
-5. Airflow: `requirements-airflow.txt`, then copy `airflow/env.example` to `airflow/.env`.
+5. Airflow: install `requirements-airflow.txt` (see the note at its top), then copy `airflow/env.example` to `airflow/.env`.
