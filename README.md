@@ -30,6 +30,7 @@ Airflow runs each step: order files every 2 hours, master files daily.
 1. [Requirements](docs/01_requirements.md)
 2. [Architecture and design decisions](docs/02_architecture.md)
 3. [Data model](docs/03_data_model.md)
+4. [Running and verifying](docs/04_run_and_verify.md)
 
 ## History (SCD)
 
